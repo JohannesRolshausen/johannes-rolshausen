@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import profileImg from './assets/Johannes-Rolshausen.webp';
 import { aiRiskQuotes, pickRandomQuoteIndex } from './aiRiskQuotes';
+import SwarmEvalTeaser from './SwarmEvalTeaser';
 import PolarisTeaser from './PolarisTeaser';
 import EvendsaTeaser from './EvendsaTeaser';
 import './App.css';
@@ -429,6 +430,8 @@ function App() {
           </Link>
         </div>
       </section>
+
+      <SwarmEvalTeaser />
 
       <PolarisTeaser />
 

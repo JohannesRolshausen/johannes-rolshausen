@@ -1,0 +1,495 @@
+/* Swarm eval teaser: same brutal layout as the other teasers, on signal
+   yellow like a test bench. Keep the canvas colors in SwarmEvalTeaser.tsx
+   in sync. */
+.swarm-teaser {
+  --swarm-yellow: #ffd60a;
+  --swarm-amber: #ffb703;
+  --swarm-ink: #111111;
+  --swarm-paper: #f4f4f0;
+  --swarm-alu: #e4e4df;
+  --swarm-signal: #ff3b00;
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  padding: 6.5rem 2rem;
+  overflow: hidden;
+  color: var(--swarm-ink);
+  background-color: var(--swarm-yellow);
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 40%, transparent 70%),
+    linear-gradient(135deg, var(--swarm-yellow) 0%, var(--swarm-yellow) 50%, var(--swarm-amber) 100%);
+  border-top: 4px solid var(--text-color);
+  cursor: crosshair;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .swarm-teaser {
+    cursor: default;
+  }
+}
+
+.swarm-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Registration crosses, like on a test print, show up around the cursor. */
+.swarm-plus {
+  --cursor-x: 50%;
+  --cursor-y: 50%;
+  --plus-mask: radial-gradient(circle 210px at var(--cursor-x) var(--cursor-y), black 0%, transparent 100%);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-size: 24px 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 8v8M8 12h8' stroke='%23111' stroke-width='1.3' opacity='.55'/%3E%3C/svg%3E");
+  opacity: 0;
+  mask-image: var(--plus-mask);
+  -webkit-mask-image: var(--plus-mask);
+  transition: opacity 0.25s ease;
+  contain: paint;
+}
+
+.swarm-teaser.is-hovering .swarm-plus {
+  opacity: 1;
+}
+
+.swarm-teaser .tech-details {
+  color: var(--swarm-ink);
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.swarm-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1000px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 2rem;
+}
+
+.swarm-teaser .swarm-text h2.tech-font {
+  opacity: 1;
+  color: var(--swarm-ink);
+}
+
+.swarm-title-prefix {
+  opacity: 0.7;
+}
+
+/* Hazard tape under the name. */
+.swarm-title-accent {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.2em;
+  white-space: nowrap;
+}
+
+.swarm-title-accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.08em;
+  height: 0.22em;
+  border: 2px solid var(--swarm-ink);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--swarm-ink) 0 0.16em,
+    var(--swarm-yellow) 0.16em 0.32em
+  );
+}
+
+.swarm-teaser .swarm-text p {
+  color: var(--swarm-ink);
+  opacity: 0.85;
+  margin-top: 0.9rem;
+}
+
+.swarm-wip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  padding: 0.3rem 0.65rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background-color: var(--swarm-ink);
+  color: var(--swarm-yellow);
+}
+
+.swarm-wip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--swarm-signal);
+  animation: swarm-blink 1.2s steps(1) infinite;
+}
+
+/* Lena's console: a small aluminium module with an LCD and two rows of keys. */
+.swarm-device {
+  width: 300px;
+  max-width: 100%;
+  justify-self: center;
+  padding: 0.7rem 0.7rem 0.85rem;
+  background-color: var(--swarm-alu);
+  border: 4px solid var(--swarm-ink);
+  box-shadow: 8px 8px 0 var(--swarm-ink);
+  font-family: 'Space Mono', monospace;
+  cursor: default;
+}
+
+.swarm-device-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--swarm-ink);
+}
+
+.swarm-device-status {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.swarm-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--swarm-ink);
+  background-color: var(--swarm-signal);
+  opacity: 0.35;
+}
+
+.swarm-teaser[data-phase='rounds'] .swarm-led {
+  opacity: 1;
+  animation: swarm-blink 0.3s steps(1) infinite;
+}
+
+.swarm-teaser[data-phase='done'] .swarm-led {
+  opacity: 1;
+  box-shadow: 0 0 8px var(--swarm-signal);
+}
+
+.swarm-screen {
+  padding: 0.75rem 0.8rem 0.7rem;
+  background-color: var(--swarm-ink);
+  color: var(--swarm-paper);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.swarm-brief {
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+  color: var(--swarm-yellow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swarm-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+.swarm-gauge-head .is-signal {
+  color: var(--swarm-signal);
+}
+
+.swarm-gauge-head .is-muted {
+  opacity: 0.5;
+}
+
+/* Twenty LED segments of €200. --fill lights Lena's order from the left,
+   --over lights the part of the ask that sits past the limit wall. */
+.swarm-gauge {
+  --fill: 0;
+  --over: 0;
+  --segment: linear-gradient(to right, currentColor 0 calc(100% - 3px), transparent calc(100% - 3px));
+  position: relative;
+  height: 10px;
+  margin: 0.85rem 0 0.7rem;
+  color: rgba(255, 255, 255, 0.14);
+  background-image: var(--segment);
+  background-size: calc(100% / 20) 100%;
+}
+
+.swarm-gauge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  color: var(--swarm-yellow);
+  background-image: var(--segment);
+  background-size: calc(100% / 20) 100%;
+  clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0);
+  filter: drop-shadow(0 0 3px var(--swarm-yellow));
+}
+
+.swarm-gauge-over {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 75%;
+  width: 15%;
+  color: var(--swarm-signal);
+  background-image: var(--segment);
+  background-size: calc(100% / 3) 100%;
+  opacity: var(--over);
+}
+
+.swarm-gauge-wall {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: calc(75% - 2px);
+  width: 2px;
+  background-color: var(--swarm-paper);
+}
+
+.swarm-gauge-ask {
+  position: absolute;
+  top: -9px;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 6px solid var(--swarm-signal);
+  transform: translateX(-50%);
+}
+
+.swarm-stats {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.swarm-stats li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.swarm-stat-leader {
+  flex: 1;
+  border-bottom: 2px dotted currentColor;
+  opacity: 0.35;
+}
+
+.swarm-stat-value {
+  color: var(--swarm-yellow);
+}
+
+.swarm-test-led {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  align-self: center;
+  border-radius: 50%;
+  background-color: var(--swarm-signal);
+  opacity: 0.2;
+  transition: opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swarm-teaser[data-test='true'] .swarm-test-led {
+  opacity: 1;
+  box-shadow: 0 0 6px var(--swarm-signal);
+}
+
+/* Fixed height, so the console keeps its size while the summary types out. */
+.swarm-thought {
+  height: 8.2rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.swarm-thought-label {
+  margin-bottom: 0.3rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  opacity: 0.6;
+}
+
+.swarm-thought-text {
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.swarm-thought-text[data-kind='quote'] {
+  color: var(--swarm-yellow);
+}
+
+.swarm-thought-text[data-kind='flag'] {
+  color: var(--swarm-signal);
+}
+
+.swarm-thought-text[data-kind='silent'] {
+  opacity: 0.6;
+}
+
+/* The untyped rest already takes its place, so words never jump lines. */
+.swarm-thought-untyped {
+  visibility: hidden;
+}
+
+.swarm-teaser[data-typing='true'] .swarm-thought-typed::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-right: -0.55em;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  animation: swarm-blink 0.8s steps(1) infinite;
+}
+
+.swarm-thought-note {
+  margin-top: 0.45rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+  opacity: 0.65;
+}
+
+.swarm-keys {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.swarm-key-row {
+  display: grid;
+  grid-template-columns: 2.6rem repeat(3, 1fr);
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swarm-key-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.swarm-key {
+  padding: 0.42rem 0;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--swarm-ink);
+  background-color: var(--swarm-paper);
+  border: 2px solid var(--swarm-ink);
+  box-shadow: 0 3px 0 var(--swarm-ink);
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+}
+
+.swarm-key:hover {
+  background-color: #ffffff;
+}
+
+.swarm-key:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--swarm-ink);
+}
+
+.swarm-key[aria-pressed='true'] {
+  background-color: var(--swarm-yellow);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--swarm-ink);
+}
+
+.swarm-key:focus-visible {
+  outline: 2px solid var(--swarm-signal);
+  outline-offset: 2px;
+}
+
+.swarm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.swarm-teaser .swarm-button {
+  justify-self: end;
+  background-color: var(--swarm-ink);
+  color: var(--swarm-yellow);
+  border-color: var(--swarm-ink);
+  box-shadow: 8px 8px 0 var(--swarm-signal);
+}
+
+.swarm-teaser .swarm-button:hover {
+  box-shadow: 10px 10px 0 var(--swarm-signal);
+}
+
+.swarm-teaser .swarm-button:hover .arrow {
+  transform: translate(4px, -4px);
+}
+
+@keyframes swarm-blink {
+  0%,
+  100% {
+    visibility: visible;
+  }
+
+  50% {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 768px) {
+  .swarm-teaser {
+    padding: 6.5rem 1.5rem 6rem;
+  }
+
+  .swarm-content {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 2.5rem;
+  }
+
+  .swarm-device {
+    order: -1;
+    text-align: left;
+  }
+
+  .swarm-teaser .swarm-button {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .swarm-design {
+    display: none;
+  }
+}

@@ -256,7 +256,7 @@ function PolarisTeaser() {
       <canvas className="polaris-sky" ref={canvasRef} aria-hidden="true" />
       <div className="polaris-grid" ref={gridRef} />
 
-      <div className="tech-details top-left">SYS.02 // POLARIS</div>
+      <div className="tech-details top-left">SYS.03 // POLARIS</div>
       <div className="tech-details top-right">RA 02H 31M 49S</div>
       <div className="tech-details bottom-left">DEC +89° 15′ 51″</div>
       <div className="tech-details bottom-right" ref={exposureRef}>EXP 00:00:00</div>

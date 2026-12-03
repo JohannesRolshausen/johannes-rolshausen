@@ -512,7 +512,7 @@ function EvendsaTeaser() {
       <canvas className="evendsa-floor" ref={canvasRef} aria-hidden="true" />
       <div className="evendsa-dots" ref={dotsRef} />
 
-      <div className="tech-details top-left" data-floor-obstacle>SYS.03 // EVENDSA</div>
+      <div className="tech-details top-left" data-floor-obstacle>SYS.04 // EVENDSA</div>
       <div className="tech-details top-right" ref={statusRef} data-floor-obstacle>EVA // STANDBY</div>
       <div className="tech-details bottom-left" data-floor-obstacle>
         <span className="evendsa-city">SAARBRÜCKEN </span>49°14′N 6°59′E
